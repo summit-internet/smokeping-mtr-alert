@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
 #
 # Copyright (c) 2016 Catalyst.net Ltd
 # This program is free software: you can redistribute it and/or modify
@@ -8,21 +8,22 @@
 #
 # This program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 
 """
 Run from SmokePing as a "pipe" alert target. Sends an MTR for the target to the designated e-mail address.
+
 Michael Fincham <michael.fincham@catalyst.net.nz>.
 """
 
 import argparse
 import datetime
-import pipes
+import shlex
 import socket
 import subprocess
 import sys
@@ -30,7 +31,6 @@ import sys
 from email.mime.text import MIMEText
 
 if __name__ == "__main__":
-
     hostname = socket.gethostname()
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -57,10 +57,13 @@ Loss pattern: {loss_pattern}
 RTT: {rtt}
 Edgetrigger: {edgetrigger}"""
 
-    mtr_command = "mtr -n --report %s" % pipes.quote(args.hostname)
+    mtr_command = "mtr -n --report %s" % shlex.quote(args.hostname)
+
     try:
-        mtr_output = subprocess.check_output(mtr_command.split()).strip()
-    except:
+        mtr_output = subprocess.check_output(
+            shlex.split(mtr_command), text=True
+        ).strip()
+    except (subprocess.CalledProcessError, OSError):
         sys.stderr.write('error running MTR.\n')
         sys.exit(1)
 
@@ -83,7 +86,8 @@ Edgetrigger: {edgetrigger}"""
 
     try:
         p = subprocess.Popen(["/usr/sbin/sendmail", "-t", "-oi"], stdin=subprocess.PIPE)
-        p.communicate(message.as_string())
-    except:
+        p.communicate(message.as_bytes())
+    except OSError:
         sys.stderr.write('error running sendmail.\n')
         sys.exit(1)
+
