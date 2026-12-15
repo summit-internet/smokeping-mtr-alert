@@ -39,7 +39,7 @@ if __name__ == "__main__":
     parser.add_argument('loss_pattern', help='loss pattern that has triggered, supplied by smokeping')
     parser.add_argument('rtt', help='current RTT for target, supplied by smokeping')
     parser.add_argument('hostname', help='hostname of target, supplied by smokeping')
-    parser.add_argument('edgetrigger', default='0', help='1 if the alert was raised, 0 if it cleared; supplied by smokeping only when edgetrigger is enabled for the alert', nargs='?')
+    parser.add_argument('edgetrigger', default=None, help='1 if the alert was raised, 0 if it cleared; supplied by smokeping only when edgetrigger is enabled for the alert', nargs='?')
     parser.add_argument('--email', default='root', help='e-mail address to send report, defaults to root')
     parser.add_argument('--name', default=hostname, help='name of smokeping installation, defaults to hostname where the script runs')
     args = parser.parse_args()
@@ -54,8 +54,7 @@ Alert triggered: {alert}
 Target: {target}
 Target hostname: {hostname}
 Loss pattern: {loss_pattern}
-RTT: {rtt}
-Edgetrigger: {edgetrigger}"""
+RTT: {rtt}{edgetrigger}"""
 
     mtr_command = "mtr -n --report %s" % shlex.quote(args.hostname)
 
@@ -67,6 +66,11 @@ Edgetrigger: {edgetrigger}"""
         sys.stderr.write('error running MTR.\n')
         sys.exit(1)
 
+    edgetrigger_line = ""
+    if args.edgetrigger is not None:
+        state = {"1": "raised", "0": "cleared"}.get(args.edgetrigger, args.edgetrigger)
+        edgetrigger_line = "\nEdge trigger: alert %s" % state
+
     message = MIMEText(template.format(
         target=args.target,
         timestamp=datetime.datetime.now().strftime('%c'),
@@ -76,7 +80,7 @@ Edgetrigger: {edgetrigger}"""
         hostname=args.hostname,
         loss_pattern=" ".join(args.loss_pattern.split()[1:]),
         rtt=" ".join(args.rtt.split()[1:]),
-        edgetrigger=args.edgetrigger,
+        edgetrigger=edgetrigger_line,
         name=args.name,
     ))
 
