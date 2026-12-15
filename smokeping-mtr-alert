@@ -56,7 +56,7 @@ Target hostname: {hostname}
 Loss pattern: {loss_pattern}
 RTT: {rtt}{edgetrigger}"""
 
-    mtr_command = "mtr -n --report %s" % shlex.quote(args.hostname)
+    mtr_command = "mtr -n --report-wide --show-ips %s" % shlex.quote(args.hostname)
 
     try:
         mtr_output = subprocess.check_output(

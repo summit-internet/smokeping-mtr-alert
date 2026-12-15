@@ -94,3 +94,8 @@ options:
 ## Limitations
 
 * SmokePing will not run a script with custom parameters, necessitating the use of a wrapper script if defaults need to be overridden.
+
+## Notes
+
+* https://github.com/catalyst/smokeping-mtr-alert appears to have been abandoned (last commit Jun 3, 2016). The waiting PRs have all been merged into this fork so it should work with edge triggers and python 3.
+* mtr command expanded to include rDNS along the route (as well as IPs)
