@@ -69,6 +69,7 @@ The positional arguments to the script will usually be provided by SmokePing its
 <pre>
 usage: smokeping-mtr-alert [-h] [--email EMAIL] [--name NAME]
                            alert target loss_pattern rtt hostname
+                           [edgetrigger]
 
 Run from SmokePing as a "pipe" alert target. Sends an MTR for the target to
 the designated e-mail address. Michael Fincham
@@ -80,14 +81,14 @@ positional arguments:
   loss_pattern   loss pattern that has triggered, supplied by smokeping
   rtt            current RTT for target, supplied by smokeping
   hostname       hostname of target, supplied by smokeping
-  edgetrigger    
+  edgetrigger    1 if the alert was raised, 0 if it cleared; supplied by
+                 smokeping only when edgetrigger is enabled for the alert
 
-optional arguments:
+options:
   -h, --help     show this help message and exit
   --email EMAIL  e-mail address to send report, defaults to root
   --name NAME    name of smokeping installation, defaults to hostname where
                  the script runs
-  edgetrigger    indicates if the alert is an edgetrigger or not
 </pre>
 
 ## Limitations
